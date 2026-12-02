@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning } from '../components';
+import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning, askConfirm } from '../components';
 
 const LEVELS = ['الصف الأول', 'الصف الثاني', 'الصف الثالث'];
 
@@ -43,7 +43,7 @@ export default function Classes({ branches, notify, canWrite = true, fixedBranch
   };
 
   const remove = async (c) => {
-    if (!window.confirm('حذف الفصل "' + c.name + '"؟ الطلاب يبقون لكن يفقدون ربط الفصل.')) return;
+    if (!await askConfirm('حذف الفصل "' + c.name + '"؟ الطلاب يبقون لكن يفقدون ربط الفصل.')) return;
     try { await api.del('/classes/' + c.id); notify('تم الحذف'); load(); } catch (e) { notify(e.message, true); }
   };
 
@@ -68,15 +68,15 @@ export default function Classes({ branches, notify, canWrite = true, fixedBranch
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
-                  <td><b>{c.name}</b></td>
-                  <td>{c.grade_level}</td>
-                  <td>{c.teacher_name || '—'}</td>
-                  <td>{c.student_count}</td>
-                  <td><NodeBadge node={c._node} /></td>
+                  <td data-label="الفصل" className="cell-title"><b>{c.name}</b></td>
+                  <td data-label="الصف">{c.grade_level}</td>
+                  <td data-label="المعلم المسؤول">{c.teacher_name || '—'}</td>
+                  <td data-label="عدد الطلاب">{c.student_count}</td>
+                  <td className="cell-node"><NodeBadge node={c._node} /></td>
                   {canWrite && (
-                    <td>
-                      <button className="icon-btn" title="تعديل" onClick={() => setModal({ mode: 'edit', id: c.id, form: { branch_id: c.branch_id, name: c.name, grade_level: c.grade_level || LEVELS[0], teacher_id: c.teacher_id || '' } })}><Icon name="edit" /></button>
-                      <button className="icon-btn" title="حذف" onClick={() => remove(c)}><Icon name="trash" /></button>
+                    <td className="cell-actions">
+                      <button className="icon-btn" title="تعديل" onClick={() => setModal({ mode: 'edit', id: c.id, form: { branch_id: c.branch_id, name: c.name, grade_level: c.grade_level || LEVELS[0], teacher_id: c.teacher_id || '' } })}><Icon name="edit" /><span className="btn-text">تعديل</span></button>
+                      <button className="icon-btn" title="حذف" onClick={() => remove(c)}><Icon name="trash" /><span className="btn-text">حذف</span></button>
                     </td>
                   )}
                 </tr>

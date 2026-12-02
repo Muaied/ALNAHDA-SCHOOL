@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning } from '../components';
+import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning, askConfirm } from '../components';
 
 const EMPTY_FORM = { branch_id: '', full_name: '', gender: 'ذكر', grade_level: 'الصف الأول', class_id: '', guardian_name: '', guardian_phone: '' };
 const LEVELS = ['الصف الأول', 'الصف الثاني', 'الصف الثالث'];
@@ -53,7 +53,7 @@ export default function Students({ branches, notify, canWrite = true, canDelete 
   };
 
   const remove = async (s) => {
-    if (!window.confirm('حذف الطالب "' + s.full_name + '"؟ ستحذف درجاته وحضوره أيضاً.')) return;
+    if (!await askConfirm('حذف الطالب "' + s.full_name + '"؟ ستحذف درجاته وحضوره أيضاً.')) return;
     try {
       await api.del('/students/' + s.id);
       notify('تم حذف الطالب');
@@ -88,16 +88,16 @@ export default function Students({ branches, notify, canWrite = true, canDelete 
             <tbody>
               {rows.map((s) => (
                 <tr key={s.id}>
-                  <td><b>{s.full_name}</b><div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.gender}</div></td>
-                  <td>{s.grade_level}</td>
-                  <td>{s.class_name || '—'}</td>
-                  <td>{s.guardian_name}</td>
-                  <td style={{ direction: 'ltr' }}>{s.guardian_phone}</td>
-                  <td><NodeBadge node={s._node} /></td>
+                  <td data-label="الاسم" className="cell-title"><b>{s.full_name}</b><div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.gender}</div></td>
+                  <td data-label="الصف">{s.grade_level}</td>
+                  <td data-label="الفصل">{s.class_name || '—'}</td>
+                  <td data-label="ولي الأمر">{s.guardian_name || '—'}</td>
+                  <td data-label="الهاتف"><span style={{ direction: 'ltr' }}>{s.guardian_phone || '—'}</span></td>
+                  <td className="cell-node"><NodeBadge node={s._node} /></td>
                   {canWrite && (
-                    <td>
-                      <button className="icon-btn" title="تعديل" onClick={() => openEdit(s)}><Icon name="edit" /></button>
-                      {canDelete && <button className="icon-btn" title="حذف" onClick={() => remove(s)}><Icon name="trash" /></button>}
+                    <td className="cell-actions">
+                      <button className="icon-btn" title="تعديل" onClick={() => openEdit(s)}><Icon name="edit" /><span className="btn-text">تعديل</span></button>
+                      {canDelete && <button className="icon-btn" title="حذف" onClick={() => remove(s)}><Icon name="trash" /><span className="btn-text">حذف</span></button>}
                     </td>
                   )}
                 </tr>

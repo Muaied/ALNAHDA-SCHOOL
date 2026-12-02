@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Loading, ErrorBox, EmptyState } from '../components';
+import { Loading, ErrorBox, EmptyState, askConfirm } from '../components';
 
 const SUBJECTS = ['رياضيات', 'علوم', 'لغة عربية', 'لغة إنجليزية', 'حاسوب', 'دراسات اجتماعية'];
 
@@ -35,7 +35,7 @@ export default function Grades({ branches, notify, canWrite = true, canDelete = 
   };
 
   const remove = async (g) => {
-    if (!window.confirm('حذف درجة ' + g.subject + '؟')) return;
+    if (!await askConfirm('حذف درجة ' + g.subject + '؟')) return;
     try {
       await api.del('/grades/' + g.id);
       notify('تم الحذف');
@@ -82,11 +82,11 @@ export default function Grades({ branches, notify, canWrite = true, canDelete = 
                 <tbody>
                   {grades.map((g) => (
                     <tr key={g.id}>
-                      <td><b>{g.subject}</b></td>
-                      <td>{g.term}</td>
-                      <td>{g.score} / {g.max_score}</td>
-                      <td>{Math.round((g.score / g.max_score) * 100)}%</td>
-                      {canDelete && <td><button className="icon-btn" title="حذف" onClick={() => remove(g)}><Icon name="trash" /></button></td>}
+                      <td data-label="المادة" className="cell-title"><b>{g.subject}</b></td>
+                      <td data-label="الفصل الدراسي">{g.term}</td>
+                      <td data-label="الدرجة">{g.score} / {g.max_score}</td>
+                      <td data-label="النسبة">{Math.round((g.score / g.max_score) * 100)}%</td>
+                      {canDelete && <td className="cell-actions"><button className="icon-btn" title="حذف" onClick={() => remove(g)}><Icon name="trash" /><span className="btn-text">حذف</span></button></td>}
                     </tr>
                   ))}
                 </tbody>

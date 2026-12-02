@@ -9,6 +9,7 @@ import Nodes from './pages/Nodes';
 import Login from './pages/Login';
 import { api } from './api';
 import { Icon } from './icons';
+import { Toasts, ConfirmHost } from './components';
 
 const TABS = [
   { id: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard' },
@@ -20,6 +21,9 @@ const TABS = [
   { id: 'nodes', label: 'حالة العقد', icon: 'nodes' },
 ];
 
+const BOTTOM_TABS = ['dashboard', 'students', 'grades', 'attendance'];
+const MORE_TABS = ['teachers', 'classes', 'nodes'];
+
 const ROLE_LABELS = { admin: 'مدير المدرسة', branch_manager: 'مدير فرع', registrar: 'مسؤول تسجيل' };
 
 export default function App() {
@@ -27,12 +31,15 @@ export default function App() {
   const [checking, setChecking] = useState(Boolean(localStorage.getItem('nahda_token')));
   const [tab, setTab] = useState('dashboard');
   const [branches, setBranches] = useState([]);
-  const [toast, setToast] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const notify = useCallback((msg, isErr = false) => {
-    setToast({ msg, isErr });
-    setTimeout(() => setToast(null), 3500);
+    const id = Date.now() + Math.random();
+    setToasts((list) => [...list.slice(-2), { id, msg, isErr }]);
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), isErr ? 5000 : 3200);
   }, []);
+  const dismissToast = useCallback((id) => setToasts((list) => list.filter((t) => t.id !== id)), []);
 
   // استعادة الجلسة عند فتح الصفحة
   useEffect(() => {
@@ -75,8 +82,20 @@ export default function App() {
     nodes: <Nodes notify={notify} />,
   };
 
+  const go = (id) => { setTab(id); setMoreOpen(false); window.scrollTo({ top: 0 }); };
+  const tabOf = (id) => TABS.find((t) => t.id === id);
+  const current = tabOf(tab);
+
   return (
     <div className="app">
+      <header className="topbar">
+        <div className="topbar-brand">
+          <span className="topbar-logo"><Icon name="school" size={22} /></span>
+          <div><h1>مدرسة النهضة</h1><small>{current ? current.label : ''}</small></div>
+        </div>
+        <button className="avatar" onClick={() => setMoreOpen(true)} aria-label="القائمة"><Icon name="teachers" size={20} /></button>
+      </header>
+
       <aside className="sidebar">
         <div className="brand">
           <div className="logo"><Icon name="school" size={40} /></div>
@@ -84,7 +103,7 @@ export default function App() {
           <p>نظام الإدارة الموزع · الخرطوم + عطبرة</p>
         </div>
         {TABS.map((t) => (
-          <button key={t.id} className={'nav-btn' + (tab === t.id ? ' active' : '')} onClick={() => setTab(t.id)}>
+          <button key={t.id} className={'nav-btn' + (tab === t.id ? ' active' : '')} onClick={() => go(t.id)}>
             <Icon name={t.icon} /> {t.label}
           </button>
         ))}
@@ -94,8 +113,40 @@ export default function App() {
           <button className="btn btn-ghost" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)', marginTop: 8, width: '100%' }} onClick={logout}><Icon name="logout" size={15} /> تسجيل الخروج</button>
         </div>
       </aside>
-      <main className="main">{pages[tab]}</main>
-      {toast && <div className={'toast' + (toast.isErr ? ' err' : '')}>{toast.msg}</div>}
+
+      <main className="main" key={tab}>{pages[tab]}</main>
+
+      <nav className="bottom-nav" aria-label="التنقل">
+        {BOTTOM_TABS.map((id) => (
+          <button key={id} className={tab === id ? 'on' : ''} onClick={() => go(id)}>
+            <Icon name={tabOf(id).icon} size={22} /><span>{tabOf(id).label === 'لوحة التحكم' ? 'الرئيسية' : tabOf(id).label}</span>
+          </button>
+        ))}
+        <button className={MORE_TABS.includes(tab) || moreOpen ? 'on' : ''} onClick={() => setMoreOpen(true)}>
+          <Icon name="more" size={22} /><span>المزيد</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div className="modal-overlay sheet-overlay" onClick={() => setMoreOpen(false)}>
+          <div className="modal sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-grip" />
+            <div className="sheet-user">
+              <span className="avatar big"><Icon name="teachers" size={24} /></span>
+              <div><b>{user.full_name}</b><div className="role">{ROLE_LABELS[user.role]}{branchName ? ' - ' + branchName : ''}</div></div>
+            </div>
+            <div className="sheet-links">
+              {MORE_TABS.map((id) => (
+                <button key={id} className={tab === id ? 'on' : ''} onClick={() => go(id)}><Icon name={tabOf(id).icon} size={20} /> {tabOf(id).label}</button>
+              ))}
+            </div>
+            <button className="btn btn-danger sheet-logout" onClick={logout}><Icon name="logout" size={16} /> تسجيل الخروج</button>
+          </div>
+        </div>
+      )}
+
+      <Toasts items={toasts} onDismiss={dismissToast} />
+      <ConfirmHost />
     </div>
   );
 }

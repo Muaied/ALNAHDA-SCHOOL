@@ -25,3 +25,7 @@ exports.remove = asyncH(async (req, res) => {
   if (st) assertBranch(req, st.row.branch_id);
   res.json(await service.remove(req.params.id));
 });
+
+
+kh  bv9jtp0plbijfhyb5njg
+atba   hPaeaHLsltA757aNdv9c

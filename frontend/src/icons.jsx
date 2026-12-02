@@ -66,6 +66,15 @@ const PATHS = {
       <path d="M16 17l5-5-5-5M21 12H9" />
     </>
   ),
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  check: <path d="M20 6L9 17l-5-5" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5M12 16h.01" />
+    </>
+  ),
   refresh: (
     <>
       <path d="M23 4v6h-6" />

@@ -64,8 +64,8 @@ export default function Attendance({ branches, notify, canWrite = true, fixedBra
               <tbody>
                 {records.map((r) => (
                   <tr key={r.student_id}>
-                    <td><b>{r.full_name}</b></td>
-                    <td>
+                    <td data-label="الطالب" className="cell-title"><b>{r.full_name}</b></td>
+                    <td className="cell-att">
                       <span className="att-toggle">
                         <button className={r.status === 'present' ? 'sel-present' : ''} onClick={() => setStatus(r.student_id, 'present')}>حاضر</button>
                         <button className={r.status === 'late' ? 'sel-late' : ''} onClick={() => setStatus(r.student_id, 'late')}>متأخر</button>

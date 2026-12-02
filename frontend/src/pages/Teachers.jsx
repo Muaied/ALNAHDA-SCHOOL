@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning } from '../components';
+import { NodeBadge, Modal, Field, Loading, ErrorBox, EmptyState, NodesDownWarning, askConfirm } from '../components';
 
 const EMPTY = { branch_id: '', full_name: '', subject: '', phone: '', hire_date: '' };
 const SUBJECTS = ['رياضيات', 'علوم', 'لغة عربية', 'لغة إنجليزية', 'حاسوب', 'دراسات اجتماعية'];
@@ -36,7 +36,7 @@ export default function Teachers({ branches, notify, canWrite = true, fixedBranc
   };
 
   const remove = async (t) => {
-    if (!window.confirm('حذف المعلم "' + t.full_name + '"؟')) return;
+    if (!await askConfirm('حذف المعلم "' + t.full_name + '"؟')) return;
     try { await api.del('/teachers/' + t.id); notify('تم الحذف'); load(); } catch (e) { notify(e.message, true); }
   };
 
@@ -61,16 +61,16 @@ export default function Teachers({ branches, notify, canWrite = true, fixedBranc
             <tbody>
               {rows.map((t) => (
                 <tr key={t.id}>
-                  <td><b>{t.full_name}</b></td>
-                  <td>{t.subject}</td>
-                  <td style={{ direction: 'ltr' }}>{t.phone}</td>
-                  <td>{t.hire_date ? String(t.hire_date).slice(0, 10) : '—'}</td>
-                  <td>{t.class_count}</td>
-                  <td><NodeBadge node={t._node} /></td>
+                  <td data-label="الاسم" className="cell-title"><b>{t.full_name}</b></td>
+                  <td data-label="المادة">{t.subject || '—'}</td>
+                  <td data-label="الهاتف"><span style={{ direction: 'ltr' }}>{t.phone || '—'}</span></td>
+                  <td data-label="تاريخ التعيين">{t.hire_date ? String(t.hire_date).slice(0, 10) : '—'}</td>
+                  <td data-label="الفصول">{t.class_count}</td>
+                  <td className="cell-node"><NodeBadge node={t._node} /></td>
                   {canWrite && (
-                    <td>
-                      <button className="icon-btn" title="تعديل" onClick={() => setModal({ mode: 'edit', id: t.id, form: { branch_id: t.branch_id, full_name: t.full_name, subject: t.subject || '', phone: t.phone || '', hire_date: t.hire_date ? String(t.hire_date).slice(0, 10) : '' } })}><Icon name="edit" /></button>
-                      <button className="icon-btn" title="حذف" onClick={() => remove(t)}><Icon name="trash" /></button>
+                    <td className="cell-actions">
+                      <button className="icon-btn" title="تعديل" onClick={() => setModal({ mode: 'edit', id: t.id, form: { branch_id: t.branch_id, full_name: t.full_name, subject: t.subject || '', phone: t.phone || '', hire_date: t.hire_date ? String(t.hire_date).slice(0, 10) : '' } })}><Icon name="edit" /><span className="btn-text">تعديل</span></button>
+                      <button className="icon-btn" title="حذف" onClick={() => remove(t)}><Icon name="trash" /><span className="btn-text">حذف</span></button>
                     </td>
                   )}
                 </tr>

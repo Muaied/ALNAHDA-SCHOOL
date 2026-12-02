@@ -5,6 +5,7 @@
   "description": "School distributed management system - Express + MySQL (two branch nodes)",
   "main": "src/server.js",
   "scripts": {
+    "build": "node src/build.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/db/seed.js",
